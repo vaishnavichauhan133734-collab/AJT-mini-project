@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="MedicineManager" default="build" basedir=".">
+    
+    <!-- Property Definitions -->
+    <property name="src.dir" value="src"/>
+    <property name="web.dir" value="web"/>
+    <property name="build.dir" value="build"/>
+    <property name="dist.dir" value="dist"/>
+    <property name="lib.dir" value="lib"/>
+    <property name="webinf.dir" value="${web.dir}/WEB-INF"/>
+    <property name="classes.dir" value="${build.dir}/WEB-INF/classes"/>
+    
+    <!-- Classpath -->
+    <path id="classpath">
+        <fileset dir="${lib.dir}">
+            <include name="**/*.jar"/>
+        </fileset>
+        <fileset dir="${webinf.dir}/lib">
+            <include name="**/*.jar"/>
+        </fileset>
+    </path>
+    
+    <!-- Clean target -->
+    <target name="clean">
+        <delete dir="${build.dir}"/>
+        <delete dir="${dist.dir}"/>
+        <echo message="Cleaned build directories"/>
+    </target>
+    
+    <!-- Init target -->
+    <target name="init" depends="clean">
+        <mkdir dir="${build.dir}"/>
+        <mkdir dir="${classes.dir}"/>
+        <mkdir dir="${dist.dir}"/>
+        <echo message="Created build directories"/>
+    </target>
+    
+    <!-- Compile target -->
+    <target name="compile" depends="init">
+        <javac srcdir="${src.dir}" destdir="${classes.dir}" 
+               includeantruntime="false" debug="true" deprecation="true">
+            <classpath refid="classpath"/>
+        </javac>
+        <echo message="Compiled Java classes"/>
+    </target>
+    
+    <!-- Build target -->
+    <target name="build" depends="compile">
+        <!-- Copy web content -->
+        <copy todir="${build.dir}">
+            <fileset dir="${web.dir}">
+                <include name="**/*.*"/>
+            </fileset>
+        </copy>
+        
+        <!-- Copy libraries -->
+        <copy todir="${build.dir}/WEB-INF/lib">
+            <fileset dir="${lib.dir}">
+                <include name="**/*.jar"/>
+            </fileset>
+        </copy>
+        
+        <echo message="Built web application"/>
+    </target>
+    
+    <!-- WAR target -->
+    <target name="war" depends="build">
+        <war destfile="${dist.dir}/MedicineManager.war" 
+             webxml="${build.dir}/WEB-INF/web.xml">
+            <fileset dir="${build.dir}"/>
+        </war>
+        <echo message="Created WAR file: ${dist.dir}/MedicineManager.war"/>
+    </target>
+    
+    <!-- Deploy target (adjust path for your Tomcat) -->
+    <target name="deploy" depends="war">
+        <copy file="${dist.dir}/MedicineManager.war" 
+              todir="C:/tomcat/webapps" overwrite="true"/>
+        <echo message="Deployed to Tomcat"/>
+    </target>
+    
+    <!-- Run target -->
+    <target name="run" depends="war">
+        <echo message="Starting Tomcat server..."/>
+        <exec executable="C:/tomcat/bin/startup.bat" spawn="true"/>
+        <echo message="Tomcat started. Access at: http://localhost:8080/MedicineManager"/>
+    </target>
+    
+</project>
